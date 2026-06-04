@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}{{ author.name }} — DocVault{% endblock %}
+{% block content %}
+
+<section class="author-hero">
+  <div class="back-link"><a href="/">← All Authors</a></div>
+  <div class="author-profile">
+    <div class="author-avatar large">{{ author.name[0].upper() }}</div>
+    <div>
+      <h1 class="page-title">{{ author.name }}</h1>
+      {% if author.bio %}<p class="author-bio-large">{{ author.bio }}</p>{% endif %}
+      <div class="author-stats">
+        <span>{{ bundles|length }} bundle{{ 's' if bundles|length != 1 }}</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="bundles-section">
+  {% if bundles %}
+  <div class="bundles-grid">
+    {% for b in bundles %}
+    <a href="/bundle/{{ b.id }}" class="bundle-card">
+      <div class="bundle-icon">📦</div>
+      <div class="bundle-body">
+        <div class="bundle-title">{{ b.title }}</div>
+        {% if b.description %}
+        <div class="bundle-desc">{{ b.description }}</div>
+        {% endif %}
+        <div class="bundle-meta">
+          <span>{{ b.file_count }} file{{ 's' if b.file_count != 1 }}</span>
+          {% if b.size_label %}<span>{{ b.size_label }}</span>{% endif %}
+        </div>
+      </div>
+      <div class="bundle-arrow">→</div>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-icon">📭</div>
+    <p>No bundles uploaded yet.</p>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

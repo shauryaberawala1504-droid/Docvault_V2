@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8"/>
+<style>
+  body { font-family: 'Segoe UI', sans-serif; background: #0a0a0a; margin: 0; padding: 40px 20px; }
+  .card { max-width: 480px; margin: 0 auto; background: #111; border: 1px solid #222; border-radius: 16px; padding: 40px; }
+  h1 { color: #f5f0e8; font-size: 22px; margin: 0 0 8px; }
+  p { color: #888; font-size: 14px; line-height: 1.6; margin: 0 0 20px; }
+  .author { color: #d4a843; font-weight: 600; }
+  .box { background: #1a1a1a; border: 1px solid #2a2a2a; border-radius: 10px; padding: 20px; margin: 24px 0; }
+  .box-label { color: #555; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+  .box-val { color: #f5f0e8; font-size: 15px; font-weight: 600; }
+  .passkey-val { color: #d4a843; font-family: monospace; font-size: 18px; letter-spacing: 2px; }
+  .btn { display: inline-block; background: #d4a843; color: #0a0a0a; padding: 12px 28px; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 14px; margin-top: 8px; }
+  .footer { color: #333; font-size: 12px; text-align: center; margin-top: 32px; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1>📦 Documents Shared With You</h1>
+    <p><span class="author">{{ author_name }}</span> has shared a document bundle with you on DocVault.</p>
+
+    <div class="box">
+      <div class="box-label">Bundle</div>
+      <div class="box-val">{{ bundle_title }}</div>
+    </div>
+
+    <div class="box">
+      <div class="box-label">Your Passkey</div>
+      <div class="passkey-val">{{ passkey }}</div>
+      <p style="margin-top:8px; font-size:12px; color:#555;">Keep this safe — you'll need it to download the files.</p>
+    </div>
+
+    <a href="{{ bundle_url }}" class="btn">Open DocVault →</a>
+
+    <div class="footer">DocVault · Secure document sharing</div>
+  </div>
+</body>
+</html>

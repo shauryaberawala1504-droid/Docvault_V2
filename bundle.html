@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}{{ bundle.title }} — DocVault{% endblock %}
+{% block content %}
+
+<section class="bundle-hero">
+  <div class="back-link"><a href="/author/{{ author_id }}">← {{ author.name }}</a></div>
+  <div class="bundle-header">
+    <div class="bundle-icon-lg">📦</div>
+    <div>
+      <h1 class="page-title">{{ bundle.title }}</h1>
+      {% if bundle.description %}
+      <p class="bundle-desc-large">{{ bundle.description }}</p>
+      {% endif %}
+      <div class="bundle-meta-row">
+        <span>{{ bundle.files|length }} file{{ 's' if bundle.files|length != 1 }}</span>
+        <span>{{ bundle.size_label }}</span>
+        {% if bundle.passkey_hash %}
+        <span class="lock-badge">🔒 Passkey protected</span>
+        {% else %}
+        <span class="open-badge">🔓 Open access</span>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="files-section">
+
+  {% if bundle.passkey_hash %}
+  <!-- Passkey unlock form -->
+  <div class="passkey-wall" id="passkeyWall">
+    <div class="passkey-card">
+      <div class="passkey-icon">🔐</div>
+      <h2>Enter Passkey</h2>
+      <p>This bundle is protected. Enter the passkey shared by <strong>{{ author.name }}</strong> to access the files.</p>
+      <div class="passkey-form">
+        <input type="password" id="passkeyInput" class="passkey-input" placeholder="Enter passkey…" autocomplete="off"/>
+        <button class="btn-primary" id="unlockBtn" onclick="unlockBundle()">Unlock</button>
+      </div>
+      <div class="passkey-error" id="passkeyError"></div>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Files list (hidden until unlocked if passkey) -->
+  <div class="files-list {% if bundle.passkey_hash %}hidden{% endif %}" id="filesList">
+    <div class="files-header">
+      <h2>Files in this bundle</h2>
+      <span class="file-count">{{ bundle.files|length }} files</span>
+    </div>
+    <ul class="file-items">
+      {% for f in bundle.files %}
+      <li class="file-item" data-file-id="{{ f.id }}" data-bundle-id="{{ bundle_id }}">
+        <div class="file-icon">{{ get_file_icon(f.original_name) if get_file_icon is defined else '📄' }}</div>
+        <div class="file-name">{{ f.original_name }}</div>
+        <div class="file-size">{{ (f.size / 1024)|round(1) }} KB</div>
+        <a href="/download/{{ bundle_id }}/{{ f.id }}"
+           class="download-btn {% if bundle.passkey_hash %}locked-dl{% endif %}"
+           data-file-id="{{ f.id }}"
+           onclick="return handleDownload(event, this)">
+          ↓ Download
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+
+</section>
+
+<script>
+const BUNDLE_ID   = "{{ bundle_id }}";
+const HAS_PASSKEY = {{ 'true' if bundle.passkey_hash else 'false' }};
+let   unlocked    = !HAS_PASSKEY;
+
+function unlockBundle() {
+  const pk  = document.getElementById("passkeyInput").value.trim();
+  const err = document.getElementById("passkeyError");
+  const btn = document.getElementById("unlockBtn");
+  if (!pk) { err.textContent = "Please enter a passkey."; return; }
+
+  btn.textContent = "Checking…";
+  btn.disabled    = true;
+
+  fetch("/api/verify-passkey", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ bundle_id: BUNDLE_ID, passkey: pk })
+  })
+  .then(r => r.json())
+  .then(data => {
+    if (data.ok) {
+      unlocked = true;
+      document.getElementById("passkeyWall").style.display = "none";
+      const fl = document.getElementById("filesList");
+      fl.classList.remove("hidden");
+      fl.classList.add("reveal");
+      // unlock download links
+      document.querySelectorAll(".locked-dl").forEach(a => a.classList.remove("locked-dl"));
+    } else {
+      err.textContent = data.msg || "Incorrect passkey.";
+      document.getElementById("passkeyInput").classList.add("shake");
+      setTimeout(() => document.getElementById("passkeyInput").classList.remove("shake"), 600);
+    }
+  })
+  .catch(() => { err.textContent = "Network error. Please try again."; })
+  .finally(() => { btn.textContent = "Unlock"; btn.disabled = false; });
+}
+
+function handleDownload(e, el) {
+  if (el.classList.contains("locked-dl")) {
+    e.preventDefault();
+    document.getElementById("passkeyInput")?.focus();
+    return false;
+  }
+  return true;
+}
+
+document.getElementById("passkeyInput")?.addEventListener("keydown", e => {
+  if (e.key === "Enter") unlockBundle();
+});
+</script>
+{% endblock %}

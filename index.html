@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}DocVault — Browse Authors{% endblock %}
+{% block content %}
+
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">Secure · Simple · Shareable</div>
+    <h1 class="hero-title">Share documents<br/><em>with anyone</em></h1>
+    <p class="hero-sub">Upload your docs, set a passkey, share the link. Recipients download safely with your key.</p>
+    <a href="/upload" class="btn-primary">Start Sharing →</a>
+  </div>
+  <div class="hero-deco" aria-hidden="true">
+    <div class="deco-grid">
+      {% for i in range(20) %}<div class="deco-cell"></div>{% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="authors-section">
+  <div class="section-header">
+    <h2>Authors <span class="count-badge">{{ authors|length }}</span></h2>
+    <p>Click an author to browse their shared documents.</p>
+  </div>
+
+  {% if authors %}
+  <div class="authors-grid">
+    {% for a in authors %}
+    <a href="/author/{{ a.id }}" class="author-card">
+      <div class="author-avatar">{{ a.name[0].upper() }}</div>
+      <div class="author-info">
+        <div class="author-name">{{ a.name }}</div>
+        {% if a.bio %}<div class="author-bio">{{ a.bio }}</div>{% endif %}
+        <div class="author-meta">{{ a.bundle_count }} bundle{{ 's' if a.bundle_count != 1 }}</div>
+      </div>
+      <div class="author-arrow">→</div>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-icon">📂</div>
+    <p>No authors yet. Be the first to <a href="/upload">upload documents</a>.</p>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

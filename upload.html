@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Upload — DocVault{% endblock %}
+{% block content %}
+
+<section class="upload-page">
+  <div class="upload-container">
+    <div class="upload-header">
+      <h1>Upload Documents</h1>
+      <p>Create a bundle of files, protect it with a passkey, and share the link.</p>
+    </div>
+
+    <form id="uploadForm" class="upload-form" enctype="multipart/form-data">
+
+      <!-- Step 1: Author -->
+      <div class="form-section">
+        <div class="step-label">Step 1 — Author</div>
+        <div class="form-row">
+          <label for="author_name">Your Name <span class="req">*</span></label>
+          <input type="text" id="author_name" name="author_name" placeholder="e.g. Shaurya Mehta" required/>
+          <div class="field-hint">If you've uploaded before, use the same name to group bundles under your profile.</div>
+        </div>
+        <div class="form-row">
+          <label for="author_bio">Short Bio <span class="opt">(optional)</span></label>
+          <input type="text" id="author_bio" name="author_bio" placeholder="e.g. Senior Data Engineer at ABG"/>
+        </div>
+      </div>
+
+      <!-- Step 2: Bundle info -->
+      <div class="form-section">
+        <div class="step-label">Step 2 — Bundle Details</div>
+        <div class="form-row">
+          <label for="title">Bundle Title <span class="req">*</span></label>
+          <input type="text" id="title" name="title" placeholder="e.g. Q3 Design Assets" required/>
+        </div>
+        <div class="form-row">
+          <label for="description">Description <span class="opt">(optional)</span></label>
+          <textarea id="description" name="description" rows="2" placeholder="Brief description of this document set…"></textarea>
+        </div>
+      </div>
+
+      <!-- Step 3: Files -->
+      <div class="form-section">
+        <div class="step-label">Step 3 — Files</div>
+        <div class="drop-zone" id="dropZone">
+          <input type="file" id="fileInput" name="files" multiple class="file-input-hidden"/>
+          <div class="drop-inner">
+            <div class="drop-icon">⬆</div>
+            <div class="drop-text">Drag & drop files here, or <span class="drop-browse" onclick="document.getElementById('fileInput').click()">browse</span></div>
+            <div class="drop-sub">All file types accepted · Up to 20 files or 1 ZIP · Max 200 MB total</div>
+          </div>
+        </div>
+        <ul class="selected-files" id="selectedFiles"></ul>
+      </div>
+
+      <!-- Step 4: Passkey -->
+      <div class="form-section">
+        <div class="step-label">Step 4 — Passkey</div>
+        <div class="form-row">
+          <label for="passkey">Passkey <span class="req">*</span></label>
+          <div class="passkey-row">
+            <input type="text" id="passkey" name="passkey" placeholder="Choose a passkey to share with recipients" required/>
+            <button type="button" class="gen-btn" onclick="genPasskey()">Generate</button>
+          </div>
+          <div class="field-hint">Share this passkey separately with recipients. They'll need it to download files.</div>
+        </div>
+      </div>
+
+
+      <div class="form-actions">
+        <button type="submit" class="btn-primary btn-upload" id="submitBtn">
+          <span id="submitLabel">Upload Bundle →</span>
+        </button>
+      </div>
+
+      <div class="upload-error" id="uploadError"></div>
+    </form>
+  </div>
+</section>
+
+<!-- Success modal -->
+<div class="modal-overlay hidden" id="successModal">
+  <div class="modal-card">
+    <div class="modal-icon">✅</div>
+    <h2>Bundle Uploaded!</h2>
+    <p id="successMsg"></p>
+    <div class="share-box">
+      <div class="share-label">Share this link with recipients:</div>
+      <div class="share-url-row">
+        <input type="text" id="shareUrl" class="share-url-input" readonly/>
+        <button class="copy-btn" onclick="copyUrl()">Copy</button>
+      </div>
+      <div class="share-passkey-row" id="sharePasskeyRow"></div>
+    </div>
+    <div class="modal-actions">
+      <a id="viewLink" href="#" class="btn-primary">View Author Page →</a>
+      <button onclick="resetForm()" class="btn-ghost">Upload Another</button>
+    </div>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='upload.js') }}"></script>
+{% endblock %}
